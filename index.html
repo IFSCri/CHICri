@@ -109,8 +109,9 @@
       const trs=[...TURNS].filter(t=>scheduleData.allocations.some(a=>a.turn===t.id));
       let html='<div class="schedule"><table><thead><tr><th>Hora</th>'+DAYS.map(d=>`<th>${d}</th>`).join('')+'</tr></thead><tbody>';
       for(const tr of trs){html+=`<tr><th colspan="6" class="turno">${tr.name}</th></tr>`;
-        for(let h=1;h<=maxHour;h++){
-          const any=items.some(item=>item.allocations.some(a=>a.turn===tr.id&&a.hour===h));if(!any)continue;
+        const turnHours=Array.from({length:maxHour},(_,i)=>i+1).filter(h=>items.some(item=>item.allocations.some(a=>a.turn===tr.id&&a.hour===h)));
+        if(!turnHours.length){html+=`<tr><th class="empty">-</th>${hours.map(()=>'<td><div class="empty">-</div></td>').join('')}</tr>`;continue;}
+        for(const h of turnHours){
           html+=`<tr><th>${h}ª</th>`+hours.map(d=>{const matches=items.flatMap(x=>x.allocations).filter(a=>a.day===d&&a.turn===tr.id&&a.hour===h);if(!matches.length)return `<td>${cellCard(null,mode,0)}</td>`;const cards=matches.map(a=>{const key=mode==='turmas'?a.subject:a.className;const colorIndex=colorMap.get(colorKey(key))??0;return cellCard(a,mode,colorIndex);}).join('');return `<td><div class="slot-stack">${cards}</div></td>`;}).join('')+'</tr>';
         }
       }
